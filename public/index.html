@@ -1,0 +1,1138 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SalesFlow Training</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#09090b;--surface:#18181b;--surface2:#1c1c1f;--border:#27272a;--border2:#3f3f46;
+  --accent:#22c55e;--accent-dim:#15803d;--secondary:#3b82f6;
+  --text:#fafafa;--text-muted:#71717a;--text-dim:#a1a1aa;
+  --red:#ef4444;--yellow:#f59e0b;--slate:#64748b;
+}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:'DM Sans',system-ui,sans-serif;font-size:14px;line-height:1.5}
+a{color:inherit;text-decoration:none}
+button{cursor:pointer;font-family:inherit;font-size:14px;border:none;outline:none}
+input,textarea,select{font-family:inherit;font-size:14px;color:var(--text);outline:none}
+textarea{resize:vertical}
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+
+/* ── Layout ── */
+#app{min-height:100vh;display:flex;flex-direction:column}
+.layout{display:flex;min-height:100vh}
+.sidebar{width:240px;background:var(--surface);border-right:1px solid var(--border);position:fixed;top:0;left:0;bottom:0;display:flex;flex-direction:column;z-index:20;overflow-y:auto}
+.sidebar-logo{padding:20px 16px 16px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--border)}
+.sidebar-logo-icon{width:32px;height:32px;background:var(--accent);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.sidebar-logo-text{font-weight:700;font-size:15px;color:var(--text)}
+.sidebar-logo-sub{font-size:11px;color:var(--text-muted);margin-top:1px}
+.sidebar-nav{flex:1;padding:8px 8px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:8px;color:var(--text-muted);cursor:pointer;transition:all .15s;font-weight:500;margin-bottom:2px}
+.nav-item:hover{background:var(--surface2);color:var(--text)}
+.nav-item.active{background:rgba(34,197,94,.12);color:var(--accent)}
+.nav-item .icon{font-size:16px;width:20px;text-align:center;flex-shrink:0}
+.sidebar-bottom{padding:12px 8px;border-top:1px solid var(--border)}
+.user-row{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:8px}
+.user-avatar{width:32px;height:32px;background:var(--secondary);border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex-shrink:0}
+.user-info{flex:1;min-width:0}
+.user-name{font-weight:600;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.user-role{font-size:11px;color:var(--text-muted)}
+.logout-btn{background:none;color:var(--text-muted);padding:4px 8px;border-radius:6px;font-size:12px;transition:.15s}
+.logout-btn:hover{color:var(--red);background:rgba(239,68,68,.08)}
+.main-content{margin-left:240px;flex:1;min-height:100vh;display:flex;flex-direction:column}
+.page-inner{flex:1;padding:28px 32px;max-width:1200px;width:100%}
+.bottom-nav{display:none;position:fixed;bottom:0;left:0;right:0;height:60px;background:var(--surface);border-top:1px solid var(--border);z-index:20;flex-direction:row;align-items:stretch}
+.bottom-nav-item{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--text-muted);cursor:pointer;transition:.15s;font-size:10px;font-weight:500;padding:6px 0;border-radius:0}
+.bottom-nav-item.active{color:var(--accent)}
+.bottom-nav-item .icon{font-size:18px}
+@media(max-width:768px){
+  .sidebar{display:none}
+  .main-content{margin-left:0;padding-bottom:68px}
+  .bottom-nav{display:flex}
+  .page-inner{padding:16px}
+}
+
+/* ── Login ── */
+.login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:var(--bg)}
+.login-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:36px 32px;width:100%;max-width:400px}
+.login-title{font-size:22px;font-weight:700;margin-bottom:4px}
+.login-sub{color:var(--text-muted);margin-bottom:28px;font-size:13px}
+.form-group{margin-bottom:16px}
+.form-label{display:block;font-size:12px;font-weight:600;color:var(--text-dim);margin-bottom:6px;letter-spacing:.5px;text-transform:uppercase}
+.form-input{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:10px 12px;color:var(--text);transition:.15s}
+.form-input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(34,197,94,.1)}
+.form-input::placeholder{color:var(--text-muted)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px 16px;border-radius:8px;font-weight:600;transition:.15s;font-size:14px}
+.btn-primary{background:var(--accent);color:#000}
+.btn-primary:hover{background:#16a34a}
+.btn-primary:disabled{opacity:.5;cursor:not-allowed}
+.btn-secondary{background:var(--surface2);color:var(--text);border:1px solid var(--border)}
+.btn-secondary:hover{border-color:var(--border2)}
+.btn-danger{background:rgba(239,68,68,.12);color:var(--red);border:1px solid rgba(239,68,68,.2)}
+.btn-danger:hover{background:rgba(239,68,68,.2)}
+.btn-ghost{background:none;color:var(--text-muted)}
+.btn-ghost:hover{color:var(--text);background:var(--surface2)}
+.btn-sm{padding:6px 12px;font-size:12px}
+.btn-full{width:100%}
+.err-msg{color:var(--red);font-size:13px;margin-top:8px}
+
+/* ── Page Headers ── */
+.page-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;flex-wrap:wrap;gap:12px}
+.page-title{font-size:20px;font-weight:700}
+.page-subtitle{color:var(--text-muted);font-size:13px;margin-top:2px}
+
+/* ── Trainer ── */
+.trainer-wrap{max-width:680px;margin:0 auto}
+.trainer-meta{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.trainer-score{font-size:13px;color:var(--text-muted)}
+.trainer-score strong{color:var(--accent)}
+.progress-bar{height:4px;background:var(--border);border-radius:2px;overflow:hidden;margin-bottom:24px}
+.progress-fill{height:100%;background:var(--accent);transition:width .3s ease;border-radius:2px}
+.trainer-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:36px 32px;min-height:220px;display:flex;flex-direction:column;margin-bottom:20px;transition:border-color .2s}
+.trainer-card:hover{border-color:var(--border2)}
+.card-category{display:inline-block;padding:3px 10px;border-radius:100px;font-size:11px;font-weight:600;margin-bottom:16px;letter-spacing:.5px;text-transform:uppercase}
+.cat-Einstieg{background:rgba(59,130,246,.15);color:#60a5fa}
+.cat-Gesprächsgrund{background:rgba(139,92,246,.15);color:#a78bfa}
+.cat-Qualifizierung{background:rgba(245,158,11,.15);color:#fbbf24}
+.cat-Einwandbehandlung{background:rgba(239,68,68,.15);color:#f87171}
+.cat-Abschluss{background:rgba(34,197,94,.15);color:#4ade80}
+.card-text{font-size:18px;line-height:1.6;font-weight:400;flex:1;color:var(--text)}
+.trainer-actions{display:flex;gap:12px}
+.trainer-actions .btn{flex:1;padding:14px;font-size:15px}
+.trainer-complete{text-align:center;padding:40px 20px;color:var(--text-muted)}
+.trainer-complete .score-big{font-size:48px;font-weight:700;color:var(--accent);display:block;margin-bottom:8px}
+.trainer-complete .score-label{font-size:16px;margin-bottom:24px}
+
+/* ── Lead List ── */
+.list-controls{display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap}
+.search-input{flex:1;min-width:180px;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:9px 12px;color:var(--text)}
+.search-input:focus{border-color:var(--accent)}
+.search-input::placeholder{color:var(--text-muted)}
+.filter-select{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:9px 12px;color:var(--text);cursor:pointer}
+.filter-select:focus{border-color:var(--accent)}
+.lead-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+@media(max-width:700px){.lead-grid{grid-template-columns:1fr}}
+.lead-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px;cursor:pointer;transition:border-color .15s,transform .1s}
+.lead-card:hover{border-color:var(--border2);transform:translateY(-1px)}
+.lead-card-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;gap:8px}
+.lead-nr{font-size:11px;color:var(--text-muted);font-weight:600}
+.lead-name{font-size:15px;font-weight:600;margin-bottom:2px}
+.lead-owner{font-size:11px;color:var(--text-muted);margin-bottom:8px}
+.lead-meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px}
+.badge{display:inline-flex;align-items:center;gap:3px;padding:3px 8px;border-radius:100px;font-size:11px;font-weight:600;white-space:nowrap}
+.badge-nicht_angerufen{background:rgba(100,116,139,.15);color:#94a3b8}
+.badge-angerufen{background:rgba(245,158,11,.15);color:#fbbf24}
+.badge-termin{background:rgba(34,197,94,.15);color:#4ade80}
+.badge-abgelehnt{background:rgba(239,68,68,.12);color:#f87171}
+.badge-branche{background:var(--surface2);color:var(--text-dim);border:1px solid var(--border)}
+.lead-phone{color:var(--secondary);font-size:13px}
+.lead-tip{font-size:12px;color:var(--text-muted);margin-top:8px;line-height:1.5;border-top:1px solid var(--border);padding-top:8px}
+.lead-card-footer{display:flex;justify-content:flex-end;margin-top:10px}
+.empty-state{text-align:center;padding:60px 20px;color:var(--text-muted)}
+.empty-state .empty-icon{font-size:40px;margin-bottom:12px}
+.empty-state p{font-size:15px}
+
+/* ── Import Modal ── */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:200;display:flex;align-items:flex-start;justify-content:center;padding:40px 20px;overflow-y:auto}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:12px;width:100%;max-width:800px;padding:24px}
+.modal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+.modal-title{font-size:17px;font-weight:700}
+.preview-table-wrap{overflow-x:auto;margin:16px 0;max-height:400px;overflow-y:auto;border:1px solid var(--border);border-radius:8px}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{background:var(--surface2);padding:8px 12px;text-align:left;color:var(--text-muted);font-weight:600;position:sticky;top:0;border-bottom:1px solid var(--border)}
+td{padding:8px 12px;border-bottom:1px solid var(--border);color:var(--text);max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+tr:last-child td{border-bottom:none}
+.modal-footer{display:flex;gap:10px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap;align-items:center}
+.file-drop{border:2px dashed var(--border);border-radius:10px;padding:32px;text-align:center;cursor:pointer;transition:.2s;color:var(--text-muted)}
+.file-drop:hover{border-color:var(--accent);color:var(--text)}
+.file-drop input{display:none}
+
+/* ── Detail Panel ── */
+.detail-overlay{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:50;opacity:0;pointer-events:none;transition:opacity .25s}
+.detail-overlay.open{opacity:1;pointer-events:all}
+.detail-panel{position:fixed;top:0;right:0;width:480px;max-width:100vw;height:100vh;background:var(--surface);border-left:1px solid var(--border);z-index:51;display:flex;flex-direction:column;transform:translateX(100%);transition:transform .25s cubic-bezier(.4,0,.2,1);overflow:hidden}
+.detail-panel.open{transform:translateX(0)}
+.detail-header{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;flex-shrink:0}
+.detail-body{flex:1;overflow-y:auto;padding:20px}
+.detail-field{margin-bottom:14px}
+.detail-label{font-size:11px;color:var(--text-muted);font-weight:600;text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px}
+.detail-value{font-size:14px;color:var(--text);line-height:1.6}
+.detail-section-title{font-size:12px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.5px;margin:20px 0 12px;padding-top:16px;border-top:1px solid var(--border)}
+.status-select{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:9px 12px;color:var(--text);cursor:pointer}
+.status-select:focus{border-color:var(--accent)}
+.note-item{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px;margin-bottom:8px}
+.note-meta{font-size:11px;color:var(--text-muted);margin-bottom:4px;display:flex;justify-content:space-between}
+.note-text{font-size:13px;line-height:1.6;white-space:pre-wrap}
+.note-form{margin-top:12px}
+.note-textarea{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:10px 12px;color:var(--text);min-height:80px;margin-bottom:8px}
+.note-textarea:focus{border-color:var(--accent)}
+.close-btn{background:none;color:var(--text-muted);padding:6px;border-radius:6px;font-size:18px;line-height:1}
+.close-btn:hover{color:var(--text);background:var(--surface2)}
+
+/* ── Team ── */
+.team-table-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:10px}
+.team-table th{white-space:nowrap}
+.team-table td{white-space:nowrap}
+.inline-form{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:20px;margin-top:16px}
+.inline-form-title{font-size:14px;font-weight:700;margin-bottom:16px}
+.inline-form-grid{display:grid;grid-template-columns:repeat(3,1fr) auto;gap:10px;align-items:end}
+@media(max-width:600px){.inline-form-grid{grid-template-columns:1fr}}
+.role-badge{padding:2px 8px;border-radius:100px;font-size:11px;font-weight:600}
+.role-admin{background:rgba(59,130,246,.15);color:#60a5fa}
+.role-student{background:rgba(139,92,246,.15);color:#a78bfa}
+
+/* ── Analyse ── */
+.stats-table-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:10px;margin-bottom:32px}
+.chart-wrap{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:24px;overflow-x:auto}
+.chart-title{font-size:13px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:20px}
+.chart-legend{display:flex;flex-wrap:wrap;gap:16px;margin-top:16px}
+.legend-item{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text-muted)}
+.legend-dot{width:10px;height:10px;border-radius:2px;flex-shrink:0}
+.quota-cell{color:var(--accent);font-weight:600}
+
+/* ── Toast ── */
+#toast-container{position:fixed;bottom:24px;right:24px;z-index:1000;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+@media(max-width:768px){#toast-container{bottom:72px;right:12px;left:12px}}
+.toast{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:12px 16px;font-size:13px;color:var(--text);box-shadow:0 4px 16px rgba(0,0,0,.4);animation:toastIn .25s ease;display:flex;align-items:center;gap:8px}
+.toast.success{border-left:3px solid var(--accent)}
+.toast.error{border-left:3px solid var(--red)}
+.toast.info{border-left:3px solid var(--secondary)}
+@keyframes toastIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── Confirm Dialog ── */
+.confirm-overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:300;display:flex;align-items:center;justify-content:center;padding:20px}
+.confirm-box{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:24px;max-width:380px;width:100%}
+.confirm-title{font-size:16px;font-weight:700;margin-bottom:8px}
+.confirm-msg{color:var(--text-muted);font-size:13px;margin-bottom:20px;line-height:1.6}
+.confirm-actions{display:flex;gap:10px;justify-content:flex-end}
+
+/* ── Misc ── */
+.divider{border:none;border-top:1px solid var(--border);margin:20px 0}
+.loading{text-align:center;padding:40px;color:var(--text-muted)}
+.loading::after{content:' .';animation:dots 1.5s infinite}
+@keyframes dots{0%,20%{content:' .'}40%{content:' ..'}60%,100%{content:' ...'}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="toast-container"></div>
+<script>
+// ── Constants ─────────────────────────────────────────────────────────────
+const CARDS = [
+  {cat:'Einstieg', text:'„Guten Tag, mein Name ist [Name] – ich rufe kurz wegen Ihrer Online-Präsenz an."'},
+  {cat:'Einstieg', text:'„Hallo, störe ich Sie gerade kurz?"'},
+  {cat:'Einstieg', text:'„Ich weiß, Sie erwarten diesen Anruf nicht – ich bin in einer Minute fertig."'},
+  {cat:'Einstieg', text:'„Darf ich direkt ehrlich mit Ihnen sein?"'},
+  {cat:'Einstieg', text:'„Ich rufe an, weil mir bei Ihrem Betrieb etwas aufgefallen ist."'},
+  {cat:'Einstieg', text:'„Ich melde mich, weil viele Betriebe in Ihrer Stadt online Kunden verlieren."'},
+  {cat:'Gesprächsgrund', text:'„Der Grund meines Anrufs: Ich helfe kleinen Betrieben, online besser gefunden zu werden."'},
+  {cat:'Gesprächsgrund', text:'„Ich habe gesehen, dass Sie noch keine eigene Website haben."'},
+  {cat:'Gesprächsgrund', text:'„Viele Ihrer Mitbewerber holen sich gerade neue Kunden über Google."'},
+  {cat:'Gesprächsgrund', text:'„Wir bauen Websites für Friseure – in 7 Tagen fertig, fairer Preis."'},
+  {cat:'Gesprächsgrund', text:'„Stellen Sie sich vor: Jemand sucht auf Google einen Friseur in [Stadt] – findet der Sie?"'},
+  {cat:'Qualifizierung', text:'„Haben Sie aktuell eine eigene Website?"'},
+  {cat:'Qualifizierung', text:'„Wie kommen neue Kunden heute auf Sie?"'},
+  {cat:'Qualifizierung', text:'„Wären mehr Neukunden für Sie interessant?"'},
+  {cat:'Qualifizierung', text:'„Was findet jemand, der Ihren Betrieb googelt?"'},
+  {cat:'Qualifizierung', text:'„Nutzen Sie schon Google oder Instagram zur Kundengewinnung?"'},
+  {cat:'Einwandbehandlung', text:'„Das verstehe ich – darf ich trotzdem kurz eine Frage stellen?"'},
+  {cat:'Einwandbehandlung', text:'„Das höre ich öfter. Viele wissen nicht wie einfach das heute geht."'},
+  {cat:'Einwandbehandlung', text:'„Kein Interesse – wie gewinnen Sie aktuell neue Kunden?"'},
+  {cat:'Einwandbehandlung', text:'„Zu teuer – was wäre ein fairer Preis für 5 neue Kunden pro Monat?"'},
+  {cat:'Einwandbehandlung', text:'„Keine Zeit – ich brauche nur 10 Minuten. Wann passt es?"'},
+  {cat:'Einwandbehandlung', text:'„Haben schon eine Website – wann wurde die zuletzt aktualisiert?"'},
+  {cat:'Einwandbehandlung', text:'„Nicht zuständig – wer wäre das bei Ihnen?"'},
+  {cat:'Abschluss', text:'„Wäre ein kurzes 15-Minuten-Gespräch diese Woche sinnvoll?"'},
+  {cat:'Abschluss', text:'„Ich zeige es Ihnen kostenlos. Passt Dienstag oder Donnerstag?"'},
+  {cat:'Abschluss', text:'„Was wäre der nächste sinnvolle Schritt für Sie?"'},
+  {cat:'Abschluss', text:'„Soll ich ein Beispiel per WhatsApp oder Mail schicken?"'},
+  {cat:'Abschluss', text:'„Darf ich mich in einer Woche nochmal melden?"'},
+];
+
+const STATUS_LABELS = {
+  nicht_angerufen: '🔴 Nicht angerufen',
+  angerufen: '🟡 Angerufen',
+  termin: '🟢 Termin',
+  abgelehnt: '⚫ Abgelehnt',
+};
+
+// ── State ─────────────────────────────────────────────────────────────────
+let S = {
+  token: localStorage.getItem('sf_token'),
+  user: null,
+  page: 'trainer',
+  leads: [], users: [], stats: {},
+  selectedLead: null, leadNotes: [],
+  detailOpen: false,
+  importOpen: false, parsedLeads: [], importOwnerId: '',
+  createUserOpen: false,
+  search: '', statusFilter: '',
+  trainerQueue: [], trainerScore: {correct:0, total:0}, trainerInitialized: false,
+};
+
+try { if (localStorage.getItem('sf_user')) S.user = JSON.parse(localStorage.getItem('sf_user')); } catch{}
+
+// ── API ───────────────────────────────────────────────────────────────────
+async function api(method, path, body) {
+  const headers = {'Content-Type':'application/json'};
+  if (S.token) headers['Authorization'] = `Bearer ${S.token}`;
+  try {
+    const r = await fetch(`/api${path}`, {method, headers, body: body ? JSON.stringify(body) : undefined});
+    if (r.status === 401 && path !== '/login') { logout(); return null; }
+    const text = await r.text();
+    try { return {ok: r.ok, status: r.status, data: JSON.parse(text)}; }
+    catch { return {ok: r.ok, status: r.status, data: text}; }
+  } catch(e) {
+    showToast('Netzwerkfehler', 'error');
+    return null;
+  }
+}
+
+// ── Toast ─────────────────────────────────────────────────────────────────
+function showToast(msg, type='success') {
+  const el = document.createElement('div');
+  el.className = `toast ${type}`;
+  el.textContent = msg;
+  document.getElementById('toast-container').appendChild(el);
+  setTimeout(() => el.remove(), 3000);
+}
+
+// ── Fisher-Yates shuffle ──────────────────────────────────────────────────
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length-1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i+1));
+    [a[i],a[j]] = [a[j],a[i]];
+  }
+  return a;
+}
+
+// ── Auth ──────────────────────────────────────────────────────────────────
+function logout() {
+  localStorage.removeItem('sf_token');
+  localStorage.removeItem('sf_user');
+  S.token = null; S.user = null;
+  S.leads = []; S.users = []; S.stats = {};
+  S.trainerInitialized = false;
+  render();
+}
+
+// ── TXT Parser ────────────────────────────────────────────────────────────
+function parseTxtFile(text) {
+  const blocks = text.split(/(?=LEAD #\d+)/g).map(b=>b.trim()).filter(Boolean);
+  return blocks.map(block => {
+    const lines = block.split('\n').map(l=>l.trim()).filter(Boolean);
+    const lead = {};
+    let inProbleme = false;
+    const problemeLines = [];
+
+    for (const line of lines) {
+      if (/^LEAD #(\d+)/.test(line)) {
+        const m = line.match(/^LEAD #(\d+)/);
+        lead.lead_nr = `#${m[1]}`;
+        inProbleme = false;
+      } else if (line.startsWith('🏢')) {
+        lead.name = line.replace(/^🏢\s*(Unternehmensname:\s*)?/i,'').trim();
+        inProbleme = false;
+      } else if (line.startsWith('📍')) {
+        const addrCity = line.replace(/^📍\s*(Adresse[^:]*:\s*)?/i,'').trim();
+        const parts = addrCity.split(/,\s*/);
+        if (parts.length > 1) {
+          lead.city = parts[parts.length-1].trim();
+          lead.address = parts.slice(0,-1).join(', ').trim();
+        } else {
+          lead.address = addrCity; lead.city = '';
+        }
+        inProbleme = false;
+      } else if (line.startsWith('👤')) {
+        inProbleme = false;
+      } else if (line.startsWith('📞')) {
+        lead.phone = line.replace(/^📞\s*(Telefonnummer:\s*)?/i,'').trim();
+        inProbleme = false;
+      } else if (line.startsWith('📧')) {
+        lead.email = line.replace(/^📧\s*(E-Mail[^:]*:\s*)?/i,'').trim();
+        inProbleme = false;
+      } else if (line.startsWith('🌐')) {
+        lead.website = line.replace(/^🌐\s*(Webseite:\s*)?/i,'').trim();
+        inProbleme = false;
+      } else if (line.startsWith('📂')) {
+        lead.branche = line.replace(/^📂\s*(Branche:\s*)?/i,'').trim();
+        inProbleme = false;
+      } else if (line.startsWith('⭐')) {
+        lead.bewertung = line.replace(/^⭐\s*(WEBSEITEN-BEWERTUNG:\s*)?/i,'').trim();
+        inProbleme = false;
+      } else if (line.startsWith('❌')) {
+        const first = line.replace(/^❌\s*(Probleme gefunden:\s*)?/i,'').trim();
+        if (first) problemeLines.push(first);
+        inProbleme = true;
+      } else if (line.startsWith('💡')) {
+        if (inProbleme) { lead.probleme = problemeLines.join('\n'); inProbleme = false; }
+        lead.verkaufstipp = line.replace(/^💡\s*(VERKAUFS-TIPP:\s*)?/i,'').replace(/^[""„]|["""]$/g,'').trim();
+      } else if (inProbleme) {
+        problemeLines.push(line);
+      }
+    }
+    if (inProbleme && problemeLines.length) lead.probleme = problemeLines.join('\n');
+    return lead;
+  });
+}
+
+// ── Render helpers ────────────────────────────────────────────────────────
+function esc(str) {
+  return String(str||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function statusBadge(s) {
+  return `<span class="badge badge-${esc(s)}">${esc(STATUS_LABELS[s]||s)}</span>`;
+}
+function fmtDate(iso) {
+  if (!iso) return '';
+  try { return new Date(iso).toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}); }
+  catch { return iso; }
+}
+
+// ── Main render ───────────────────────────────────────────────────────────
+function render() {
+  const app = document.getElementById('app');
+  if (!S.user) { app.innerHTML = renderLogin(); setupLoginHandlers(); return; }
+  app.innerHTML = renderShell();
+  renderPage();
+}
+
+function renderLogin() {
+  return `
+<div class="login-wrap">
+  <div class="login-card">
+    <div style="font-size:28px;margin-bottom:12px">🎯</div>
+    <div class="login-title">SalesFlow Training</div>
+    <div class="login-sub">Melde dich an, um weiterzumachen</div>
+    <div class="form-group">
+      <label class="form-label">E-Mail</label>
+      <input id="l-email" class="form-input" type="email" placeholder="deine@email.de" autocomplete="email">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Passwort</label>
+      <input id="l-pass" class="form-input" type="password" placeholder="••••••••" autocomplete="current-password">
+    </div>
+    <div id="l-err" class="err-msg" style="display:none"></div>
+    <button id="l-btn" class="btn btn-primary btn-full" style="margin-top:8px">Anmelden</button>
+  </div>
+</div>`;
+}
+
+function setupLoginHandlers() {
+  const btn = document.getElementById('l-btn');
+  const doLogin = async () => {
+    const email = document.getElementById('l-email').value.trim();
+    const pass  = document.getElementById('l-pass').value;
+    const errEl = document.getElementById('l-err');
+    if (!email || !pass) { errEl.textContent='Felder ausfüllen'; errEl.style.display='block'; return; }
+    btn.disabled = true; btn.textContent = 'Anmelden…';
+    const r = await api('POST','/login',{email, password:pass});
+    if (r?.ok) {
+      S.token = r.data.token; S.user = {id:r.data.id,name:r.data.name,email:r.data.email,role:r.data.role};
+      localStorage.setItem('sf_token', S.token);
+      localStorage.setItem('sf_user', JSON.stringify(S.user));
+      S.page = 'trainer';
+      render(); loadLeads();
+    } else {
+      errEl.textContent = r?.data?.error || 'Anmeldung fehlgeschlagen';
+      errEl.style.display = 'block';
+      btn.disabled = false; btn.textContent = 'Anmelden';
+    }
+  };
+  btn.addEventListener('click', doLogin);
+  document.getElementById('l-pass').addEventListener('keydown', e => { if(e.key==='Enter') doLogin(); });
+  document.getElementById('l-email').addEventListener('keydown', e => { if(e.key==='Enter') document.getElementById('l-pass').focus(); });
+}
+
+function renderShell() {
+  const role = S.user.role;
+  const initials = (S.user.name||'?').slice(0,1).toUpperCase();
+  const navItems = [
+    {id:'trainer', icon:'🎯', label:'Cold Call Trainer'},
+    {id:'leads',   icon:'📋', label:'Lead-Liste'},
+    ...(role==='admin' ? [{id:'team',icon:'👥',label:'Team'},{id:'analyse',icon:'📊',label:'Analyse'}] : []),
+  ];
+  const navHtml = navItems.map(n=>`
+    <div class="nav-item${S.page===n.id?' active':''}" onclick="navigate('${n.id}')">
+      <span class="icon">${n.icon}</span>${esc(n.label)}
+    </div>`).join('');
+  const bottomHtml = navItems.map(n=>`
+    <div class="bottom-nav-item${S.page===n.id?' active':''}" onclick="navigate('${n.id}')">
+      <span class="icon">${n.icon}</span>${esc(n.label)}
+    </div>`).join('');
+
+  return `
+<div class="layout">
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="sidebar-logo-icon">🎯</div>
+      <div><div class="sidebar-logo-text">SalesFlow</div><div class="sidebar-logo-sub">Training Platform</div></div>
+    </div>
+    <nav class="sidebar-nav">${navHtml}</nav>
+    <div class="sidebar-bottom">
+      <div class="user-row">
+        <div class="user-avatar">${esc(initials)}</div>
+        <div class="user-info">
+          <div class="user-name">${esc(S.user.name)}</div>
+          <div class="user-role">${role==='admin'?'Administrator':'Student'}</div>
+        </div>
+        <button class="logout-btn" onclick="logout()">↩</button>
+      </div>
+    </div>
+  </aside>
+  <main class="main-content">
+    <div id="page-content" class="page-inner"></div>
+  </main>
+</div>
+<nav class="bottom-nav">${bottomHtml}</nav>
+<div class="detail-overlay" id="detail-overlay" onclick="closeDetail()"></div>
+<div class="detail-panel" id="detail-panel"></div>`;
+}
+
+function navigate(page) {
+  S.page = page;
+  // Update nav active state
+  document.querySelectorAll('.nav-item,.bottom-nav-item').forEach(el => {
+    el.classList.toggle('active', el.textContent.trim().includes(
+      page==='trainer'?'Trainer':page==='leads'?'Lead':page==='team'?'Team':'Analyse'
+    ));
+  });
+  renderPage();
+}
+
+function renderPage() {
+  const el = document.getElementById('page-content');
+  if (!el) return;
+  if (S.page==='trainer') el.innerHTML = renderTrainer();
+  else if (S.page==='leads') el.innerHTML = renderLeads();
+  else if (S.page==='team') { el.innerHTML = renderTeam(); setupTeamHandlers(); }
+  else if (S.page==='analyse') { el.innerHTML = renderAnalyse(); loadStats(); }
+}
+
+// ── Trainer ───────────────────────────────────────────────────────────────
+function initTrainer() {
+  if (!S.trainerInitialized) {
+    S.trainerQueue = shuffle(CARDS);
+    S.trainerScore = {correct:0, total:0};
+    S.trainerInitialized = true;
+  }
+}
+
+function renderTrainer() {
+  initTrainer();
+  const {trainerQueue:q, trainerScore:sc} = S;
+  const total = CARDS.length;
+  const done = total - q.length;
+  const progress = total > 0 ? (done / total * 100).toFixed(1) : 0;
+
+  if (q.length === 0) {
+    return `
+<div class="trainer-wrap">
+  <div class="page-header"><div><div class="page-title">🎯 Cold Call Trainer</div></div></div>
+  <div class="trainer-complete">
+    <span class="score-big">${sc.correct}/${sc.total}</span>
+    <div class="score-label">Runde abgeschlossen! Richtig gesessen: <strong>${sc.total>0?(sc.correct/sc.total*100).toFixed(0):0}%</strong></div>
+    <button class="btn btn-primary" onclick="restartTrainer()">Neue Runde starten 🔄</button>
+  </div>
+</div>`;
+  }
+
+  const card = q[0];
+  return `
+<div class="trainer-wrap">
+  <div class="page-header"><div><div class="page-title">🎯 Cold Call Trainer</div><div class="page-subtitle">Übe deinen Gesprächseinstieg</div></div></div>
+  <div class="trainer-meta">
+    <span class="trainer-score">Score: <strong>${sc.correct}</strong> / ${sc.total} richtig</span>
+    <span style="color:var(--text-muted);font-size:13px">${done} / ${total} Karten</span>
+  </div>
+  <div class="progress-bar"><div class="progress-fill" style="width:${progress}%"></div></div>
+  <div class="trainer-card">
+    <span class="card-category cat-${esc(card.cat)}">${esc(card.cat)}</span>
+    <div class="card-text">${esc(card.text)}</div>
+  </div>
+  <div class="trainer-actions">
+    <button class="btn btn-secondary" onclick="trainerNochmal()">🔁 Nochmal</button>
+    <button class="btn btn-primary" onclick="trainerSitzt()">✅ Sitzt</button>
+  </div>
+</div>`;
+}
+
+window.trainerSitzt = function() {
+  S.trainerScore.correct++;
+  S.trainerScore.total++;
+  S.trainerQueue.shift();
+  document.getElementById('page-content').innerHTML = renderTrainer();
+};
+window.trainerNochmal = function() {
+  S.trainerScore.total++;
+  const card = S.trainerQueue.shift();
+  S.trainerQueue.push(card);
+  document.getElementById('page-content').innerHTML = renderTrainer();
+};
+window.restartTrainer = function() {
+  S.trainerQueue = shuffle(CARDS);
+  S.trainerScore = {correct:0, total:0};
+  document.getElementById('page-content').innerHTML = renderTrainer();
+};
+
+// ── Leads ─────────────────────────────────────────────────────────────────
+async function loadLeads() {
+  const r = await api('GET','/leads');
+  if (r?.ok) { S.leads = r.data; if (S.page==='leads') renderPage(); }
+}
+
+async function loadUsers() {
+  if (S.user?.role !== 'admin') return;
+  const r = await api('GET','/admin/users');
+  if (r?.ok) S.users = r.data;
+}
+
+function getFilteredLeads() {
+  let l = S.leads;
+  if (S.search) { const q=S.search.toLowerCase(); l=l.filter(x=>(x.name+x.city+x.branche+x.phone+x.lead_nr).toLowerCase().includes(q)); }
+  if (S.statusFilter) l = l.filter(x => x.status === S.statusFilter);
+  return l;
+}
+
+function renderLeads() {
+  const isAdmin = S.user.role === 'admin';
+  const students = S.users.filter(u=>u.role==='student');
+  const filtered = getFilteredLeads();
+
+  const importBtn = isAdmin ? `<button class="btn btn-primary btn-sm" onclick="openImport()">📥 TXT importieren</button>
+    <button class="btn btn-secondary btn-sm" onclick="exportCSV()">⬇ CSV</button>` : '';
+
+  const cards = filtered.length === 0 ? `
+<div class="empty-state"><div class="empty-icon">📋</div><p>Keine Leads gefunden</p></div>`
+  : filtered.map(l => `
+<div class="lead-card" onclick="openDetail('${esc(l.id)}')">
+  <div class="lead-card-header">
+    <div>
+      <div class="lead-nr">${esc(l.lead_nr)}</div>
+      <div class="lead-name">${esc(l.name)}</div>
+      ${isAdmin ? `<div class="lead-owner">Zugewiesen an: ${esc(l.owner_name||'')}</div>` : ''}
+    </div>
+    ${statusBadge(l.status)}
+  </div>
+  <div class="lead-meta">
+    <span class="badge badge-branche">${esc(l.branche||'—')}</span>
+    <span style="color:var(--text-muted);font-size:12px">${esc(l.city)}</span>
+  </div>
+  ${l.phone ? `<div><a class="lead-phone" href="tel:${esc(l.phone)}" onclick="event.stopPropagation()">${esc(l.phone)}</a></div>` : ''}
+  ${l.verkaufstipp ? `<div class="lead-tip">💡 ${esc(l.verkaufstipp.slice(0,80))}${l.verkaufstipp.length>80?'…':''}</div>` : ''}
+  <div class="lead-card-footer"><button class="btn btn-secondary btn-sm" onclick="event.stopPropagation();openDetail('${esc(l.id)}')">Details →</button></div>
+</div>`).join('');
+
+  return `
+<div>
+  <div class="page-header">
+    <div><div class="page-title">📋 Lead-Liste</div><div class="page-subtitle">${S.leads.length} Leads total</div></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">${importBtn}</div>
+  </div>
+  <div class="list-controls">
+    <input class="search-input" placeholder="🔍 Suchen…" value="${esc(S.search)}" oninput="S.search=this.value;document.getElementById('lead-grid').innerHTML=getFilteredLeads().length===0?'<div class=&quot;empty-state&quot;><div class=&quot;empty-icon&quot;>📋</div><p>Keine Leads gefunden</p></div>':getFilteredLeads().map(l=>renderLeadCard(l)).join('')">
+    <select class="filter-select" onchange="S.statusFilter=this.value;document.getElementById('lead-grid').innerHTML=getFilteredLeads().length===0?'<div class=&quot;empty-state&quot;><div class=&quot;empty-icon&quot;>📋</div><p>Keine Leads gefunden</p></div>':getFilteredLeads().map(l=>renderLeadCard(l)).join('')">
+      <option value="">Alle Status</option>
+      <option value="nicht_angerufen"${S.statusFilter==='nicht_angerufen'?' selected':''}>🔴 Nicht angerufen</option>
+      <option value="angerufen"${S.statusFilter==='angerufen'?' selected':''}>🟡 Angerufen</option>
+      <option value="termin"${S.statusFilter==='termin'?' selected':''}>🟢 Termin</option>
+      <option value="abgelehnt"${S.statusFilter==='abgelehnt'?' selected':''}>⚫ Abgelehnt</option>
+    </select>
+  </div>
+  <div id="lead-grid" class="lead-grid">${cards}</div>
+  <div id="import-modal"></div>
+</div>`;
+}
+
+window.renderLeadCard = function(l) {
+  const isAdmin = S.user.role === 'admin';
+  return `
+<div class="lead-card" onclick="openDetail('${esc(l.id)}')">
+  <div class="lead-card-header">
+    <div>
+      <div class="lead-nr">${esc(l.lead_nr)}</div>
+      <div class="lead-name">${esc(l.name)}</div>
+      ${isAdmin ? `<div class="lead-owner">Zugewiesen an: ${esc(l.owner_name||'')}</div>` : ''}
+    </div>
+    ${statusBadge(l.status)}
+  </div>
+  <div class="lead-meta">
+    <span class="badge badge-branche">${esc(l.branche||'—')}</span>
+    <span style="color:var(--text-muted);font-size:12px">${esc(l.city)}</span>
+  </div>
+  ${l.phone ? `<div><a class="lead-phone" href="tel:${esc(l.phone)}" onclick="event.stopPropagation()">${esc(l.phone)}</a></div>` : ''}
+  ${l.verkaufstipp ? `<div class="lead-tip">💡 ${esc(l.verkaufstipp.slice(0,80))}${l.verkaufstipp.length>80?'…':''}</div>` : ''}
+  <div class="lead-card-footer"><button class="btn btn-secondary btn-sm" onclick="event.stopPropagation();openDetail('${esc(l.id)}')">Details →</button></div>
+</div>`;
+};
+
+// ── Detail Panel ──────────────────────────────────────────────────────────
+window.exportCSV = async function() {
+  const r = await fetch('/api/admin/export', {headers:{'Authorization':`Bearer ${S.token}`}});
+  if (!r.ok) { showToast('Export fehlgeschlagen','error'); return; }
+  const blob = await r.blob();
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'leads.csv'; a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+};
+
+window.openDetail = async function(leadId) {
+  if (S.user.role === 'admin' && !S.users.length) await loadUsers();
+  S.selectedLead = S.leads.find(l => l.id === leadId) || null;
+  if (!S.selectedLead) return;
+  S.leadNotes = [];
+  S.detailOpen = true;
+  renderDetailPanel();
+  document.getElementById('detail-overlay').classList.add('open');
+  document.getElementById('detail-panel').classList.add('open');
+  // Load notes
+  const r = await api('GET', `/leads/${leadId}/notes`);
+  if (r?.ok) { S.leadNotes = r.data; renderDetailNotes(); }
+};
+
+window.closeDetail = function() {
+  S.detailOpen = false; S.selectedLead = null;
+  document.getElementById('detail-overlay').classList.remove('open');
+  document.getElementById('detail-panel').classList.remove('open');
+};
+
+function renderDetailPanel() {
+  const l = S.selectedLead;
+  if (!l) return;
+  const isAdmin = S.user.role === 'admin';
+  const students = S.users.filter(u=>u.role==='student');
+
+  const assignSelect = isAdmin ? `
+<div class="detail-field">
+  <div class="detail-label">Zugewiesen an</div>
+  <select class="status-select" onchange="reassignLead('${esc(l.id)}',this.value)">
+    ${S.users.map(u=>`<option value="${esc(u.id)}"${u.id===l.owner_id?' selected':''}>${esc(u.name)} (${esc(u.role==='admin'?'Admin':'Student')})</option>`).join('')}
+  </select>
+</div>` : '';
+
+  const panel = document.getElementById('detail-panel');
+  panel.innerHTML = `
+<div class="detail-header">
+  <div>
+    <div style="font-size:12px;color:var(--text-muted);margin-bottom:2px">${esc(l.lead_nr)}</div>
+    <div style="font-size:16px;font-weight:700">${esc(l.name)}</div>
+  </div>
+  <button class="close-btn" onclick="closeDetail()">✕</button>
+</div>
+<div class="detail-body">
+  <div class="detail-field">
+    <div class="detail-label">Status</div>
+    <select class="status-select" onchange="updateStatus('${esc(l.id)}',this.value)">
+      <option value="nicht_angerufen"${l.status==='nicht_angerufen'?' selected':''}>🔴 Nicht angerufen</option>
+      <option value="angerufen"${l.status==='angerufen'?' selected':''}>🟡 Angerufen</option>
+      <option value="termin"${l.status==='termin'?' selected':''}>🟢 Termin</option>
+      <option value="abgelehnt"${l.status==='abgelehnt'?' selected':''}>⚫ Abgelehnt</option>
+    </select>
+  </div>
+  ${assignSelect}
+  ${l.phone?`<div class="detail-field"><div class="detail-label">Telefon</div><div class="detail-value"><a href="tel:${esc(l.phone)}" style="color:var(--secondary)">${esc(l.phone)}</a></div></div>`:''}
+  ${l.email?`<div class="detail-field"><div class="detail-label">E-Mail</div><div class="detail-value"><a href="mailto:${esc(l.email)}" style="color:var(--secondary)">${esc(l.email)}</a></div></div>`:''}
+  ${l.website?`<div class="detail-field"><div class="detail-label">Website</div><div class="detail-value"><a href="${esc(l.website)}" target="_blank" rel="noopener" style="color:var(--secondary)">${esc(l.website)}</a></div></div>`:''}
+  ${l.address?`<div class="detail-field"><div class="detail-label">Adresse</div><div class="detail-value">${esc(l.address)}${l.city?', '+esc(l.city):''}</div></div>`:''}
+  ${l.branche?`<div class="detail-field"><div class="detail-label">Branche</div><div class="detail-value">${esc(l.branche)}</div></div>`:''}
+  ${l.bewertung?`<div class="detail-field"><div class="detail-label">Webseiten-Bewertung</div><div class="detail-value">${esc(l.bewertung)}</div></div>`:''}
+  ${l.probleme?`<div class="detail-field"><div class="detail-label">Probleme gefunden</div><div class="detail-value" style="white-space:pre-wrap">${esc(l.probleme)}</div></div>`:''}
+  ${l.verkaufstipp?`<div class="detail-field"><div class="detail-label">Verkaufs-Tipp</div><div class="detail-value" style="color:var(--accent)">${esc(l.verkaufstipp)}</div></div>`:''}
+  <div style="font-size:11px;color:var(--text-muted);margin-top:8px">Erstellt: ${fmtDate(l.created_at)} · Aktualisiert: ${fmtDate(l.updated_at)}</div>
+
+  <div class="detail-section-title">Notizen</div>
+  <div id="detail-notes"><div class="loading">Lade</div></div>
+  <div class="note-form">
+    <textarea class="note-textarea" id="note-input" placeholder="Neue Notiz…"></textarea>
+    <button class="btn btn-primary btn-sm" onclick="submitNote('${esc(l.id)}')">Notiz speichern</button>
+  </div>
+</div>`;
+}
+
+function renderDetailNotes() {
+  const el = document.getElementById('detail-notes');
+  if (!el) return;
+  if (!S.leadNotes.length) { el.innerHTML = '<div style="color:var(--text-muted);font-size:13px;padding:8px 0">Noch keine Notizen</div>'; return; }
+  el.innerHTML = S.leadNotes.map(n => `
+<div class="note-item">
+  <div class="note-meta"><span>${esc(n.user_name)}</span><span>${fmtDate(n.created_at)}</span></div>
+  <div class="note-text">${esc(n.text)}</div>
+</div>`).join('');
+}
+
+window.updateStatus = async function(leadId, status) {
+  const r = await api('PATCH', `/leads/${leadId}/status`, {status});
+  if (r?.ok) {
+    const idx = S.leads.findIndex(l=>l.id===leadId);
+    if (idx>-1) { S.leads[idx] = {...S.leads[idx], ...r.data}; S.selectedLead = S.leads[idx]; }
+    showToast('Status aktualisiert');
+    // Refresh grid
+    const grid = document.getElementById('lead-grid');
+    if (grid) grid.innerHTML = getFilteredLeads().map(l=>window.renderLeadCard(l)).join('');
+  } else {
+    showToast('Fehler beim Aktualisieren', 'error');
+  }
+};
+
+window.reassignLead = async function(leadId, ownerId) {
+  const r = await api('PATCH', `/leads/${leadId}/assign`, {owner_id: ownerId});
+  if (r?.ok) {
+    const idx = S.leads.findIndex(l=>l.id===leadId);
+    if (idx>-1) {
+      const owner = S.users.find(u=>u.id===ownerId);
+      S.leads[idx] = {...S.leads[idx], ...r.data, owner_name: owner?.name||'', owner_email: owner?.email||''};
+      S.selectedLead = S.leads[idx];
+    }
+    showToast('Lead neu zugewiesen');
+    const grid = document.getElementById('lead-grid');
+    if (grid) grid.innerHTML = getFilteredLeads().map(l=>window.renderLeadCard(l)).join('');
+  } else {
+    showToast('Fehler bei Zuweisung', 'error');
+  }
+};
+
+window.submitNote = async function(leadId) {
+  const input = document.getElementById('note-input');
+  const text = input?.value?.trim();
+  if (!text) return;
+  const r = await api('POST', `/leads/${leadId}/notes`, {text});
+  if (r?.ok) {
+    S.leadNotes.unshift(r.data);
+    input.value = '';
+    renderDetailNotes();
+    showToast('Notiz gespeichert');
+  } else {
+    showToast('Fehler beim Speichern', 'error');
+  }
+};
+
+// ── Import ────────────────────────────────────────────────────────────────
+window.openImport = async function() {
+  if (S.users.length === 0) await loadUsers();
+  S.parsedLeads = []; S.importOwnerId = '';
+  renderImportModal(null);
+};
+
+function renderImportModal(parsed) {
+  const students = S.users.filter(u=>u.role==='student');
+  const el = document.getElementById('import-modal');
+  if (!el) return;
+
+  const previewHtml = parsed && parsed.length > 0 ? `
+<div class="preview-table-wrap">
+  <table>
+    <thead><tr><th>#</th><th>Name</th><th>Stadt</th><th>Branche</th><th>Telefon</th><th>Bewertung</th></tr></thead>
+    <tbody>${parsed.map((l,i)=>`<tr><td>${esc(l.lead_nr||'#'+( i+1))}</td><td>${esc(l.name)}</td><td>${esc(l.city)}</td><td>${esc(l.branche)}</td><td>${esc(l.phone)}</td><td>${esc(l.bewertung)}</td></tr>`).join('')}</tbody>
+  </table>
+</div>
+<p style="color:var(--text-muted);font-size:13px;margin-bottom:12px">${parsed.length} Leads erkannt</p>` : '';
+
+  el.innerHTML = `
+<div class="modal-overlay" onclick="if(event.target===this)closeImport()">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">📥 TXT Leads importieren</div>
+      <button class="close-btn" onclick="closeImport()">✕</button>
+    </div>
+    ${!parsed ? `
+    <div class="file-drop" id="file-drop-zone" onclick="document.getElementById('file-input').click()">
+      <input type="file" id="file-input" accept=".txt" onchange="handleFileSelect(this.files[0])">
+      <div style="font-size:32px;margin-bottom:8px">📄</div>
+      <div style="font-weight:600;margin-bottom:4px">TXT-Datei auswählen oder hierher ziehen</div>
+      <div style="color:var(--text-muted);font-size:12px">Unterstütztes Format: Lead-Liste als .txt</div>
+    </div>` : ''}
+    ${previewHtml}
+    <div class="modal-footer">
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;width:100%">
+        ${parsed && students.length > 0 ? `
+        <label style="font-size:13px;color:var(--text-muted)">Zuweisen an:</label>
+        <select class="filter-select" id="import-owner" onchange="S.importOwnerId=this.value">
+          <option value="">Student wählen</option>
+          ${students.map(u=>`<option value="${esc(u.id)}"${S.importOwnerId===u.id?' selected':''}>${esc(u.name)}</option>`).join('')}
+        </select>
+        <div style="flex:1"></div>
+        <button class="btn btn-secondary" onclick="closeImport()">Abbrechen</button>
+        <button class="btn btn-primary" onclick="confirmImport()">✓ Importieren</button>
+        ` : parsed ? `
+        <div style="color:var(--red);font-size:13px">Keine Studenten vorhanden. Zuerst Team anlegen.</div>
+        <div style="flex:1"></div>
+        <button class="btn btn-secondary" onclick="closeImport()">Schließen</button>
+        ` : `
+        <div style="flex:1"></div>
+        <button class="btn btn-secondary" onclick="closeImport()">Abbrechen</button>`}
+      </div>
+    </div>
+  </div>
+</div>`;
+
+  // Setup drag & drop
+  const zone = document.getElementById('file-drop-zone');
+  if (zone) {
+    zone.addEventListener('dragover', e => { e.preventDefault(); zone.style.borderColor='var(--accent)'; });
+    zone.addEventListener('dragleave', () => { zone.style.borderColor=''; });
+    zone.addEventListener('drop', e => {
+      e.preventDefault(); zone.style.borderColor='';
+      const file = e.dataTransfer?.files?.[0];
+      if (file) window.handleFileSelect(file);
+    });
+  }
+}
+
+window.handleFileSelect = function(file) {
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    const text = e.target.result;
+    S.parsedLeads = parseTxtFile(text);
+    renderImportModal(S.parsedLeads);
+  };
+  reader.readAsText(file, 'UTF-8');
+};
+
+window.closeImport = function() {
+  const el = document.getElementById('import-modal');
+  if (el) el.innerHTML = '';
+};
+
+window.confirmImport = async function() {
+  const ownerId = document.getElementById('import-owner')?.value || S.importOwnerId;
+  if (!ownerId) { showToast('Bitte einen Studenten wählen','error'); return; }
+  if (!S.parsedLeads.length) { showToast('Keine Leads zum Importieren','error'); return; }
+  const r = await api('POST', '/leads/import', {leads: S.parsedLeads, owner_id: ownerId});
+  if (r?.ok) {
+    showToast(`${r.data.imported} Leads importiert`);
+    window.closeImport();
+    await loadLeads();
+  } else {
+    showToast(r?.data?.error || 'Import fehlgeschlagen', 'error');
+  }
+};
+
+// ── Team ──────────────────────────────────────────────────────────────────
+function renderTeam() {
+  return `
+<div>
+  <div class="page-header">
+    <div><div class="page-title">👥 Team</div><div class="page-subtitle">Studenten verwalten</div></div>
+    <button class="btn btn-primary btn-sm" onclick="toggleCreateUser()">+ Student anlegen</button>
+  </div>
+  <div id="create-user-form"></div>
+  <div class="team-table-wrap">
+    <table class="team-table">
+      <thead><tr><th>Name</th><th>E-Mail</th><th>Rolle</th><th>Leads</th><th>Beigetreten</th><th></th></tr></thead>
+      <tbody id="team-tbody">${renderTeamRows()}</tbody>
+    </table>
+  </div>
+  <div id="confirm-dialog"></div>
+</div>`;
+}
+
+function renderTeamRows() {
+  return S.users.map(u => `
+<tr>
+  <td style="font-weight:600">${esc(u.name)}</td>
+  <td style="color:var(--text-muted)">${esc(u.email)}</td>
+  <td><span class="role-badge role-${esc(u.role)}">${u.role==='admin'?'Admin':'Student'}</span></td>
+  <td>${u.lead_count||0}</td>
+  <td style="color:var(--text-muted)">${fmtDate(u.created_at).split(',')[0]}</td>
+  <td>${u.role!=='admin'?`<button class="btn btn-danger btn-sm" onclick="confirmDeleteUser('${esc(u.id)}','${esc(u.name)}')">🗑</button>`:'—'}</td>
+</tr>`).join('');
+}
+
+function setupTeamHandlers() {
+  if (S.users.length === 0) loadUsers().then(() => {
+    const tb = document.getElementById('team-tbody');
+    if (tb) tb.innerHTML = renderTeamRows();
+  });
+}
+
+window.toggleCreateUser = function() {
+  const el = document.getElementById('create-user-form');
+  if (!el) return;
+  if (el.innerHTML) { el.innerHTML = ''; return; }
+  el.innerHTML = `
+<div class="inline-form">
+  <div class="inline-form-title">Neuen Studenten anlegen</div>
+  <div class="inline-form-grid">
+    <div class="form-group" style="margin:0"><label class="form-label">Name</label><input id="nu-name" class="form-input" placeholder="Max Mustermann"></div>
+    <div class="form-group" style="margin:0"><label class="form-label">E-Mail</label><input id="nu-email" class="form-input" type="email" placeholder="max@example.de"></div>
+    <div class="form-group" style="margin:0"><label class="form-label">Passwort</label><input id="nu-pass" class="form-input" type="password" placeholder="Sicheres Passwort"></div>
+    <div style="display:flex;gap:8px;padding-top:18px">
+      <button class="btn btn-primary" onclick="createUser()">Anlegen</button>
+      <button class="btn btn-ghost" onclick="toggleCreateUser()">Abbrechen</button>
+    </div>
+  </div>
+</div>`;
+};
+
+window.createUser = async function() {
+  const name  = document.getElementById('nu-name')?.value?.trim();
+  const email = document.getElementById('nu-email')?.value?.trim();
+  const pass  = document.getElementById('nu-pass')?.value;
+  if (!name||!email||!pass) { showToast('Alle Felder ausfüllen','error'); return; }
+  const r = await api('POST','/admin/users',{name,email,password:pass});
+  if (r?.ok) {
+    S.users.push(r.data);
+    const tb = document.getElementById('team-tbody');
+    if (tb) tb.innerHTML = renderTeamRows();
+    window.toggleCreateUser();
+    showToast('Student angelegt');
+  } else {
+    showToast(r?.data?.error||'Fehler', 'error');
+  }
+};
+
+window.confirmDeleteUser = function(userId, userName) {
+  const el = document.getElementById('confirm-dialog');
+  if (!el) return;
+  el.innerHTML = `
+<div class="confirm-overlay" onclick="if(event.target===this)closeConfirm()">
+  <div class="confirm-box">
+    <div class="confirm-title">Student löschen</div>
+    <div class="confirm-msg">„${esc(userName)}" wirklich löschen? Alle zugewiesenen Leads werden dem Admin übergeben.</div>
+    <div class="confirm-actions">
+      <button class="btn btn-secondary" onclick="closeConfirm()">Abbrechen</button>
+      <button class="btn btn-danger" onclick="deleteUser('${esc(userId)}')">Löschen</button>
+    </div>
+  </div>
+</div>`;
+};
+
+window.closeConfirm = function() {
+  const el = document.getElementById('confirm-dialog');
+  if (el) el.innerHTML = '';
+};
+
+window.deleteUser = async function(userId) {
+  const r = await api('DELETE', `/admin/users/${userId}`);
+  if (r?.ok) {
+    S.users = S.users.filter(u=>u.id!==userId);
+    // Update lead owner_ids locally
+    S.leads = S.leads.map(l => l.owner_id===userId ? {...l,owner_id:'1',owner_name:'Lennard'} : l);
+    const tb = document.getElementById('team-tbody');
+    if (tb) tb.innerHTML = renderTeamRows();
+    window.closeConfirm();
+    showToast('Student gelöscht');
+  } else {
+    showToast(r?.data?.error||'Fehler beim Löschen','error');
+  }
+};
+
+// ── Analyse ───────────────────────────────────────────────────────────────
+async function loadStats() {
+  const [sr, ur] = await Promise.all([api('GET','/admin/stats'), S.users.length ? Promise.resolve({ok:true,data:S.users}) : api('GET','/admin/users')]);
+  if (ur?.ok && !S.users.length) S.users = ur.data;
+  if (sr?.ok) {
+    S.stats = sr.data;
+    const el = document.getElementById('page-content');
+    if (el && S.page==='analyse') el.innerHTML = renderAnalyse();
+  }
+}
+
+function renderAnalyse() {
+  if (!Object.keys(S.stats).length && S.users.length === 0) {
+    return `<div class="page-header"><div class="page-title">📊 Analyse</div></div><div class="loading">Lade Daten</div>`;
+  }
+  const students = S.users.filter(u=>u.role!=='admin'||S.stats[u.id]);
+  const tableRows = S.users.map(u => {
+    const s = S.stats[u.id]||{nicht_angerufen:0,angerufen:0,termin:0,abgelehnt:0};
+    const total = (s.nicht_angerufen||0)+(s.angerufen||0)+(s.termin||0)+(s.abgelehnt||0);
+    const quotaBase = (s.angerufen||0)+(s.termin||0)+(s.abgelehnt||0);
+    const quota = quotaBase > 0 ? ((s.termin||0)/quotaBase*100).toFixed(1) : '—';
+    return `<tr>
+      <td style="font-weight:600">${esc(u.name)}</td>
+      <td>${s.nicht_angerufen||0}</td>
+      <td style="color:#fbbf24">${s.angerufen||0}</td>
+      <td style="color:#4ade80">${s.termin||0}</td>
+      <td style="color:#f87171">${s.abgelehnt||0}</td>
+      <td style="font-weight:600">${total}</td>
+      <td class="quota-cell">${quota}${quota!=='—'?'%':''}</td>
+    </tr>`;
+  }).join('');
+
+  const svgChart = renderBarChart();
+
+  return `
+<div>
+  <div class="page-header"><div><div class="page-title">📊 Analyse</div><div class="page-subtitle">Team-Performance im Überblick</div></div></div>
+  <div class="stats-table-wrap">
+    <table>
+      <thead><tr><th>Name</th><th style="color:#94a3b8">Nicht angerufen</th><th style="color:#fbbf24">Angerufen</th><th style="color:#4ade80">Termin</th><th style="color:#f87171">Abgelehnt</th><th>Gesamt</th><th style="color:var(--accent)">Abschlussquote</th></tr></thead>
+      <tbody>${tableRows}</tbody>
+    </table>
+  </div>
+  <div class="chart-wrap">
+    <div class="chart-title">Status-Verteilung nach Student</div>
+    ${svgChart}
+    <div class="chart-legend">
+      <div class="legend-item"><div class="legend-dot" style="background:#64748b"></div>Nicht angerufen</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#f59e0b"></div>Angerufen</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#22c55e"></div>Termin</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#ef4444"></div>Abgelehnt</div>
+    </div>
+  </div>
+</div>`;
+}
+
+function renderBarChart() {
+  const barW = 56, gap = 28, maxH = 200, labelH = 40;
+  const users = S.users;
+  if (!users.length) return '<div style="color:var(--text-muted);padding:20px">Keine Daten</div>';
+  const svgW = users.length * (barW + gap) + gap;
+  const svgH = maxH + labelH;
+
+  const bars = users.map((u, i) => {
+    const s = S.stats[u.id] || {nicht_angerufen:0,angerufen:0,termin:0,abgelehnt:0};
+    const total = (s.nicht_angerufen||0)+(s.angerufen||0)+(s.termin||0)+(s.abgelehnt||0);
+    const x = gap + i * (barW + gap);
+    if (!total) {
+      return `<rect x="${x}" y="${maxH-4}" width="${barW}" height="4" rx="2" fill="var(--border)"/>
+        <text x="${x+barW/2}" y="${maxH+20}" text-anchor="middle" fill="#52525b" font-size="12" font-family="DM Sans,sans-serif">${esc(u.name)}</text>`;
+    }
+    const segments = [
+      {count:s.nicht_angerufen||0, color:'#64748b'},
+      {count:s.angerufen||0,       color:'#f59e0b'},
+      {count:s.termin||0,          color:'#22c55e'},
+      {count:s.abgelehnt||0,       color:'#ef4444'},
+    ];
+    let curY = maxH;
+    const rects = segments.map(seg => {
+      if (!seg.count) return '';
+      const h = (seg.count / total) * (maxH - 8);
+      curY -= h;
+      return `<rect x="${x}" y="${curY.toFixed(1)}" width="${barW}" height="${h.toFixed(1)}" fill="${seg.color}"/>`;
+    }).join('');
+    const firstRect = `<rect x="${x}" y="${curY.toFixed(1)}" width="${barW}" height="0" rx="4" fill="transparent"/>`;
+    return `${rects}
+      <text x="${x+barW/2}" y="${maxH+20}" text-anchor="middle" fill="#71717a" font-size="12" font-family="DM Sans,sans-serif">${esc(u.name)}</text>
+      <text x="${x+barW/2}" y="${curY>8?curY-5:curY+14}" text-anchor="middle" fill="#fafafa" font-size="11" font-weight="600" font-family="DM Sans,sans-serif">${total}</text>`;
+  }).join('');
+
+  return `<svg width="${svgW}" height="${svgH}" style="overflow:visible;display:block">${bars}</svg>`;
+}
+
+// ── Init ──────────────────────────────────────────────────────────────────
+window.navigate = navigate;
+window.logout = logout;
+
+async function init() {
+  if (S.token && S.user) {
+    render();
+    await Promise.all([loadLeads(), S.user.role==='admin' ? loadUsers() : Promise.resolve()]);
+    if (S.page === 'leads') renderPage();
+  } else {
+    S.token = null; S.user = null;
+    render();
+  }
+}
+
+init();
+</script>
+</body>
+</html>
